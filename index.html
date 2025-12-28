@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>บันทึกข้อมูลน้องหมาของเรา</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@200;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --primary-color: #a8dadc;
+            --accent-color: #ffb4a2;
+            --text-main: #4a5568;
+            --shadow: 0 20px 40px rgba(0,0,0,0.08);
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text-main);
+        }
+
+        .form-container {
+            background: var(--card-bg);
+            padding: 3rem 2rem;
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 500px;
+            margin: 30px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .form-container::before {
+            content: "🐶";
+            position: absolute;
+            top: -20px;
+            right: -10px;
+            font-size: 5rem;
+            opacity: 0.1;
+            transform: rotate(20deg);
+        }
+
+        h2 {
+            text-align: center;
+            color: #5d7e91;
+            margin-top: 0;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #a0aec0;
+            margin-bottom: 2.5rem;
+        }
+
+        .form-group { margin-bottom: 1.8rem; }
+
+        label.main-label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 500;
+            font-size: 1rem;
+            color: #718096;
+        }
+
+        .number-selector {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .number-selector label {
+            background: #fff;
+            border: 1.5px solid #edf2f7;
+            padding: 14px 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .number-selector input[type="radio"] { display: none; }
+
+        .number-selector input[type="radio"]:checked + label {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #fff;
+            transform: translateX(10px);
+        }
+
+        select, input[type="date"], textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1.5px solid #edf2f7;
+            border-radius: 15px;
+            background: #f8fafc;
+            outline: none;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        /* --- ส่วนที่เพิ่มใหม่: Loading Spinner --- */
+        button {
+            width: 100%;
+            background: linear-gradient(135deg, #a8dadc 0%, #81b9bb 100%);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            box-shadow: 0 10px 20px rgba(168, 218, 220, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        button:hover { transform: translateY(-3px); }
+
+        /* สไตล์ตอนกำลังโหลด */
+        button.is-loading {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        button .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s ease-in-out infinite;
+        }
+
+        button.is-loading .spinner { display: block; }
+        button.is-loading .btn-text { display: none; }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .success-msg {
+            display: none;
+            text-align: center;
+            background: #f0fff4;
+            color: #48bb78;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 20px;
+            font-weight: 500;
+            border: 1px solid #c6f6d5;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #hidden_iframe { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="form-container">
+    <h2>ชื่อหัวฟอร์มของเรา</h2>
+    <p class="subtitle">กรุณากรอกข้อมูลน้องหมาให้ครบถ้วน 🐕✨</p>
+    
+    <form action="https://docs.google.com/forms/d/e/1FAIpQLSesqBePspBK4jFJK0ie5mrZ2Uhr6ZOC7h507o13jm9emV04HQ/formResponse" 
+          method="POST" 
+          target="hidden_iframe" 
+          id="dogForm">
+
+        <div class="form-group">
+            <label class="main-label">1. เลือกสีน้องหมา</label>
+            <div class="number-selector">
+                <input type="radio" name="entry.XXXXXXX1" value="สีดำ" id="dog1" required>
+                <label for="dog1">🐾 น้องหมาสีดำ</label>
+                <input type="radio" name="entry.XXXXXXX1" value="สีขาว" id="dog2">
+                <label for="dog2">🐾 น้องหมาสีขาว</label>
+                <input type="radio" name="entry.XXXXXXX1" value="สีเขียว" id="dog3">
+                <label for="dog3">🐾 น้องหมาสีเขียว</label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="main-label">2. สถานะการกิน</label>
+            <div class="number-selector">
+                <input type="radio" name="entry.XXXXXXX2" value="กินแล้ว" id="eat1" required>
+                <label for="eat1">😋 กินแล้ว</label>
+                <input type="radio" name="entry.XXXXXXX2" value="ยังไม่ได้กิน" id="eat2">
+                <label for="eat2">🦴 ยังไม่ได้กิน</label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="main-label">3. สายพันธุ์</label>
+            <select name="entry.XXXXXXX3" required>
+                <option value="" disabled selected>เลือกสายพันธุ์...</option>
+                <option value="ไทย">🇹🇭 สายพันธุ์ไทย</option>
+                <option value="ลาว">🇱🇦 สายพันธุ์ลาว</option>
+                <option value="พม่า">🇲🇲 สายพันธุ์พม่า</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label class="main-label">4. วันเกิด</label>
+            <input type="date" name="entry.XXXXXXX4" required>
+        </div>
+
+        <div class="form-group">
+            <label class="main-label">5. อธิบายหมา</label>
+            <textarea name="entry.XXXXXXX5" placeholder="อธิบายสั้นๆ..." required></textarea>
+        </div>
+
+        <button type="submit" id="submitBtn">
+            <span class="btn-text">ส่งข้อมูลเข้าระบบ</span>
+            <div class="spinner"></div>
+        </button>
+        
+        <p id="msg" class="success-msg">✅ บันทึกข้อมูลสำเร็จ! ขอบคุณที่เอ็นดูน้องหมา</p>
+    </form>
+</div>
+
+<iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+
+<script>
+    var submitted = false;
+    const form = document.getElementById('dogForm');
+    const btn = document.getElementById('submitBtn');
+    const msg = document.getElementById('msg');
+    const iframe = document.getElementById('hidden_iframe');
+
+    form.onsubmit = function() {
+        submitted = true;
+        btn.classList.add('is-loading'); // เริ่มหมุน spinner
+    };
+
+    iframe.onload = function() {
+        if (submitted) {
+            // เมื่อส่งค่าเสร็จแล้ว (iframe โหลดใหม่)
+            setTimeout(function() {
+                btn.classList.remove('is-loading');
+                btn.style.display = 'none'; // ซ่อนปุ่ม
+                msg.style.display = 'block'; // แสดงข้อความสำเร็จ
+                form.reset();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 1000); // หน่วงเวลา 1 วินาทีให้ดูเหมือนกำลังประมวลผลจริงๆ
+        }
+    };
+</script>
+
+</body>
+</html>
